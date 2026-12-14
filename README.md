@@ -10,6 +10,7 @@ Add this repo as a configuration repository: `melchior113/ymir-amp-template:main
 - Launch: `Ymir.exe -server -save "<name>" -noaudio`. No stdout; opens a window titled "Ymir Server".
 - Outside Steam the exe relaunches itself through Steam; the template writes `steam_appid.txt` to stop that.
 - Data root is `%LOCALAPPDATA%\Ymir` (saves\<name>\, cache\logs\game_<name>\), not the game folder. The template keeps it in a real folder `<basedir>/ymirdata` and points `AppData\Local\Ymir` (in the Wine prefix, or on Windows if not already present) at it, because AMP 3 refuses config paths that go through a link out of the shard.
+- `ymir.dll` and the DarkRift networking DLLs are .NET Framework 4.8. Under Wine they need Wine Mono, so the Linux install downloads the Mono version that matches the container's Wine (from GitHub) and installs it into the prefix. Without it the server crashes at "initializing logs system" (mscoree assertion).
 - Port 14804 TCP+UDP. Outbound UDP to games.ymir-online.com:54799.
 - Ready after ~48 s on a fresh world; AMP tails `logs_net.txt` for `listenning on 0.0.0.0:14804`.
 - Closing the window (WM_CLOSE) saves and exits in ~4 s. About 1.8 GB RAM.

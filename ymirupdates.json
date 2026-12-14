@@ -27,6 +27,23 @@
         "SkipOnFailure": false
     },
     {
+        "UpdateStageName": "Write Wine Mono Script",
+        "UpdateSourcePlatform": "Linux",
+        "UpdateSource": "CreateFile",
+        "UpdateSourceArgs": "{{$FullBaseDir}}ymir-winemono.sh",
+        "UpdateSourceData": "#!/bin/bash\n# Installs Wine Mono into the shard's Wine prefix. Ymir's networking code\n# (ymir.dll, DarkRift) is .NET Framework 4.8, which Wine runs through Mono.\nexport WINEPREFIX=\"$1\" WINEARCH=win64 WINEDEBUG=-all\nif [ -d \"$WINEPREFIX/drive_c/windows/mono/mono-2.0\" ]; then\n  echo \"Wine Mono already installed.\"\n  exit 0\nfi\nget() { # url file\n  if command -v curl >/dev/null 2>&1; then curl -fsSL -o \"$2\" \"$1\"\n  elif command -v wget >/dev/null 2>&1; then wget -q -O \"$2\" \"$1\"\n  else python3 -c 'import sys,urllib.request;urllib.request.urlretrieve(sys.argv[1],sys.argv[2])' \"$1\" \"$2\"; fi\n}\nWV=$(wine --version | sed -E 's/^wine-([0-9.]+).*/\\1/')\necho \"Wine version: $WV\"\nTMP=$(mktemp -d)\nMV=\"\"\nfor TAG in \"wine-$WV\" \"wine-${WV%.*}\"; do\n  if get \"https://raw.githubusercontent.com/wine-mirror/wine/$TAG/dlls/appwiz.cpl/addons.c\" \"$TMP/addons.c\"; then\n    MV=$(sed -nE 's/^#define MONO_VERSION \"([0-9.]+)\".*/\\1/p' \"$TMP/addons.c\")\n    [ -n \"$MV\" ] && break\n  fi\ndone\n[ -z \"$MV\" ] && MV=\"10.4.1\"\necho \"Installing Wine Mono $MV\"\nMSI=\"$TMP/wine-mono-$MV-x86.msi\"\nget \"https://github.com/madewokherd/wine-mono/releases/download/wine-mono-$MV/wine-mono-$MV-x86.msi\" \"$MSI\" \\\n  || get \"https://dl.winehq.org/wine/wine-mono/$MV/wine-mono-$MV-x86.msi\" \"$MSI\" \\\n  || { echo \"Could not download Wine Mono $MV\"; exit 1; }\nwine msiexec /i \"$MSI\" /qn\nwineserver -w\nrm -rf \"$TMP\"\nif [ -d \"$WINEPREFIX/drive_c/windows/mono/mono-2.0\" ]; then\n  echo \"Wine Mono installed.\"\nelse\n  echo \"Wine Mono install did not complete.\"; exit 1\nfi\n",
+        "OverwriteExistingFiles": true,
+        "SkipOnFailure": false
+    },
+    {
+        "UpdateStageName": "Install Wine Mono (.NET for Ymir networking)",
+        "UpdateSourcePlatform": "Linux",
+        "UpdateSource": "Executable",
+        "UpdateSourceData": "/bin/bash",
+        "UpdateSourceArgs": "\"{{$FullBaseDir}}ymir-winemono.sh\" \"{{$FullRootDir}}.wine\"",
+        "SkipOnFailure": false
+    },
+    {
         "UpdateStageName": "Write Data Folder Script",
         "UpdateSourcePlatform": "Linux",
         "UpdateSource": "CreateFile",
