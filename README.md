@@ -22,3 +22,4 @@ Add this repo as a configuration repository: `melchior113/ymir-amp-template:main
 4. Linux stop: OS_CLOSE sends SIGINT, which may kill without saving. Autosave defaults to 15 min as a safety net.
 5. Player join/leave lines in logs_net.txt for Console.UserJoinRegex.
 6. Game Speed Preset values other than 2.
+- AMP 3 in a container did not pick up `logs_net.txt` through `TailLogFilePath` (the game re-creates the file on each start). Under Wine the game's stdout does reach AMP's console, so the ready check also accepts the stdout line `Entering main loop.`; the server starts listening a few seconds after it.
