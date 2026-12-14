@@ -27,11 +27,20 @@
         "SkipOnFailure": false
     },
     {
+        "UpdateStageName": "Write Data Folder Script",
+        "UpdateSourcePlatform": "Linux",
+        "UpdateSource": "CreateFile",
+        "UpdateSourceArgs": "{{$FullBaseDir}}ymir-datalink.sh",
+        "UpdateSourceData": "#!/bin/bash\n# Keeps Ymir's data in a real folder inside the shard (ymirdata) and points\n# Wine's AppData/Local/Ymir at it, so AMP can manage the settings file.\nset -e\nPFX=\"$1\"\nDATA=\"$2\"\n[ -L \"$DATA\" ] && rm -f \"$DATA\"\nmkdir -p \"$DATA\"\nfor U in \"$PFX\"/drive_c/users/*; do\n  [ \"$(basename \"$U\")\" = \"Public\" ] && continue\n  L=\"$U/AppData/Local\"\n  mkdir -p \"$L\"\n  if [ -d \"$L/Ymir\" ] && [ ! -L \"$L/Ymir\" ]; then\n    cp -a \"$L/Ymir/.\" \"$DATA/\"\n    rm -rf \"$L/Ymir\"\n  fi\n  ln -sfn \"$DATA\" \"$L/Ymir\"\ndone\n",
+        "OverwriteExistingFiles": true,
+        "SkipOnFailure": false
+    },
+    {
         "UpdateStageName": "Link Ymir Data Folder",
         "UpdateSourcePlatform": "Linux",
         "UpdateSource": "Executable",
         "UpdateSourceData": "/bin/bash",
-        "UpdateSourceArgs": "-c \"mkdir -p \\\"{{$FullRootDir}}.wine/drive_c/users/amp/AppData/Local/Ymir\\\" && ln -sfn \\\"{{$FullRootDir}}.wine/drive_c/users/amp/AppData/Local/Ymir\\\" \\\"{{$FullBaseDir}}ymirdata\\\"\"",
+        "UpdateSourceArgs": "\"{{$FullBaseDir}}ymir-datalink.sh\" \"{{$FullRootDir}}.wine\" \"{{$FullBaseDir}}ymirdata\"",
         "SkipOnFailure": false
     },
     {
@@ -39,7 +48,7 @@
         "UpdateSourcePlatform": "Windows",
         "UpdateSource": "Executable",
         "UpdateSourceData": "cmd.exe",
-        "UpdateSourceArgs": "/C mkdir \"%LocalAppData%\\Ymir\" > NUL 2>&1 & rd /S /Q \"{{$FullBaseDir}}ymirdata\" > NUL 2>&1 & mklink /J \"{{$FullBaseDir}}ymirdata\" \"%LocalAppData%\\Ymir\" > NUL 2>&1",
+        "UpdateSourceArgs": "/C if not exist \"{{$FullBaseDir}}ymirdata\" mkdir \"{{$FullBaseDir}}ymirdata\" & if not exist \"%LocalAppData%\\Ymir\" mklink /J \"%LocalAppData%\\Ymir\" \"{{$FullBaseDir}}ymirdata\" > NUL 2>&1",
         "SkipOnFailure": false
     },
     {
