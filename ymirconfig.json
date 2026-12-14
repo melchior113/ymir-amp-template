@@ -1,242 +1,242 @@
 [
-  {
-    "DisplayName": "Game Port",
-    "Category": "Ymir:public",
-    "Subcategory": "Server:dns:1",
-    "Description": "Port players connect to (TCP and UDP).",
-    "Keywords": "",
-    "FieldName": "$GamePort",
-    "InputType": "number",
-    "ParamFieldName": "network.default_port",
-    "IncludeInCommandLine": false,
-    "DefaultValue": "14804",
-    "EnumValues": {},
-    "Hidden": true
-  },
-  {
-    "DisplayName": "Save Name",
-    "Category": "Ymir:public",
-    "Subcategory": "Server:dns:1",
-    "Description": "Save folder to load (under ymirdata/saves). A new world is generated if it doesn't exist. Settings below apply to this save.",
-    "Keywords": "",
-    "FieldName": "SaveName",
-    "InputType": "text",
-    "ParamFieldName": "SaveName",
-    "IncludeInCommandLine": false,
-    "DefaultValue": "amp",
-    "EnumValues": {},
-    "Required": true
-  },
-  {
-    "DisplayName": "Steam Branch",
-    "Category": "Ymir:public",
-    "Subcategory": "Server:dns:1",
-    "Description": "Which version of the server to install. 'testers' is the New Dawn open beta. Click Update after changing.",
-    "Keywords": "beta,branch,new dawn,testers",
-    "FieldName": "SteamBranch",
-    "InputType": "enum",
-    "ParamFieldName": "SteamBranch",
-    "IncludeInCommandLine": false,
-    "DefaultValue": "testers",
-    "EnumValues": {
-      "public": "Stable (public)",
-      "testers": "New Dawn beta (testers)"
+    {
+        "DisplayName": "Game Port",
+        "Category": "Ymir:public",
+        "Subcategory": "Server:dns:1",
+        "Description": "Port players connect to (TCP and UDP).",
+        "Keywords": "",
+        "FieldName": "$GamePort",
+        "InputType": "number",
+        "ParamFieldName": "network.default_port",
+        "IncludeInCommandLine": false,
+        "DefaultValue": "14804",
+        "EnumValues": {},
+        "Hidden": true
+    },
+    {
+        "DisplayName": "Save Name",
+        "Category": "Ymir:public",
+        "Subcategory": "Server:dns:1",
+        "Description": "Save folder to load (under ymirdata/saves). A new world is generated if it doesn't exist. Settings below apply to this save.",
+        "Keywords": "",
+        "FieldName": "SaveName",
+        "InputType": "text",
+        "ParamFieldName": "SaveName",
+        "IncludeInCommandLine": false,
+        "DefaultValue": "amp",
+        "EnumValues": {},
+        "Required": true
+    },
+    {
+        "DisplayName": "Steam Branch",
+        "Category": "Ymir:public",
+        "Subcategory": "Server:dns:1",
+        "Description": "Which version of the server to install. 'testers' is the New Dawn open beta. Click Update after changing.",
+        "Keywords": "beta,branch,new dawn,testers",
+        "FieldName": "SteamBranch",
+        "InputType": "enum",
+        "ParamFieldName": "SteamBranch",
+        "IncludeInCommandLine": false,
+        "DefaultValue": "testers",
+        "EnumValues": {
+            "public": "Stable (public)",
+            "testers": "New Dawn beta (testers)"
+        }
+    },
+    {
+        "DisplayName": "Server Password",
+        "Category": "Ymir:public",
+        "Subcategory": "Server:dns:1",
+        "Description": "Password players need to join. Empty = no password.",
+        "Keywords": "",
+        "FieldName": "ServerPassword",
+        "InputType": "password",
+        "ParamFieldName": "network.password",
+        "IncludeInCommandLine": false,
+        "DefaultValue": "",
+        "EnumValues": {}
+    },
+    {
+        "DisplayName": "Private Server",
+        "Category": "Ymir:public",
+        "Subcategory": "Server:dns:1",
+        "Description": "Hide the server from the public server list.",
+        "Keywords": "",
+        "FieldName": "IsPrivate",
+        "InputType": "checkbox",
+        "ParamFieldName": "network.is_private",
+        "IncludeInCommandLine": false,
+        "DefaultValue": "1",
+        "EnumValues": {
+            "False": "0",
+            "True": "1"
+        }
+    },
+    {
+        "DisplayName": "Offline Mode",
+        "Category": "Ymir:public",
+        "Subcategory": "Server:dns:1",
+        "Description": "Don't register with the Ymir master server.",
+        "Keywords": "",
+        "FieldName": "IsOffline",
+        "InputType": "checkbox",
+        "ParamFieldName": "network.is_offline",
+        "IncludeInCommandLine": false,
+        "DefaultValue": "0",
+        "EnumValues": {
+            "False": "0",
+            "True": "1"
+        }
+    },
+    {
+        "DisplayName": "Max Players",
+        "Category": "Ymir:public",
+        "Subcategory": "Gameplay:sports_esports:2",
+        "Description": "Maximum number of players.",
+        "Keywords": "",
+        "FieldName": "MaxPlayers",
+        "InputType": "number",
+        "ParamFieldName": "options.max_players",
+        "IncludeInCommandLine": false,
+        "DefaultValue": "100",
+        "EnumValues": {}
+    },
+    {
+        "DisplayName": "Game Speed Preset",
+        "Category": "Ymir:public",
+        "Subcategory": "Gameplay:sports_esports:2",
+        "Description": "Game balance preset (speed of production, growth, building and movement). Persistent = slow pace for a 24/7 server; Real-time = fast pace for a group playing together and saving between sessions; Solo = fastest, single-player only. Read from the save's server_settings.ini when the server starts. For custom speeds, copy default_balance_settings.ini from the server folder into the save folder as balance_settings.ini and edit it (the game is then listed as Custom).",
+        "Keywords": "",
+        "FieldName": "Preset",
+        "InputType": "enum",
+        "ParamFieldName": "options.preset",
+        "IncludeInCommandLine": false,
+        "DefaultValue": "2",
+        "EnumValues": {
+            "0": "Solo (fastest, single player only)",
+            "1": "Real-time (fast)",
+            "2": "Persistent (slow, 24/7)"
+        }
+    },
+    {
+        "DisplayName": "Admin Tools",
+        "Category": "Ymir:public",
+        "Subcategory": "Gameplay:sports_esports:2",
+        "Description": "Enable in-game admin tools.",
+        "Keywords": "",
+        "FieldName": "AdminTools",
+        "InputType": "checkbox",
+        "ParamFieldName": "options.admin_tools",
+        "IncludeInCommandLine": false,
+        "DefaultValue": "0",
+        "EnumValues": {
+            "False": "0",
+            "True": "1"
+        }
+    },
+    {
+        "DisplayName": "Anti-cheat",
+        "Category": "Ymir:public",
+        "Subcategory": "Gameplay:sports_esports:2",
+        "Description": "Enable anti-cheat.",
+        "Keywords": "",
+        "FieldName": "Anticheat",
+        "InputType": "checkbox",
+        "ParamFieldName": "options.enable_anticheat",
+        "IncludeInCommandLine": false,
+        "DefaultValue": "1",
+        "EnumValues": {
+            "False": "0",
+            "True": "1"
+        }
+    },
+    {
+        "DisplayName": "Autosave",
+        "Category": "Ymir:public",
+        "Subcategory": "Saving:save:3",
+        "Description": "Save the world automatically.",
+        "Keywords": "",
+        "FieldName": "Autosaving",
+        "InputType": "checkbox",
+        "ParamFieldName": "options.autosaving",
+        "IncludeInCommandLine": false,
+        "DefaultValue": "1",
+        "EnumValues": {
+            "False": "0",
+            "True": "1"
+        }
+    },
+    {
+        "DisplayName": "Autosave Interval",
+        "Category": "Ymir:public",
+        "Subcategory": "Saving:save:3",
+        "Description": "Minutes between autosaves. Game default is 60; lower is safer because a Linux stop may not save.",
+        "Keywords": "",
+        "FieldName": "AutosaveFreq",
+        "InputType": "number",
+        "ParamFieldName": "options.autosaving_frequency",
+        "IncludeInCommandLine": false,
+        "DefaultValue": "15",
+        "EnumValues": {},
+        "Suffix": "min"
+    },
+    {
+        "DisplayName": "Auto Backups",
+        "Category": "Ymir:public",
+        "Subcategory": "Saving:save:3",
+        "Description": "Keep automatic backups.",
+        "Keywords": "",
+        "FieldName": "Autobackups",
+        "InputType": "checkbox",
+        "ParamFieldName": "options.autobackups",
+        "IncludeInCommandLine": false,
+        "DefaultValue": "0",
+        "EnumValues": {
+            "False": "0",
+            "True": "1"
+        }
+    },
+    {
+        "DisplayName": "Shut Down When Empty",
+        "Category": "Ymir:public",
+        "Subcategory": "Saving:save:3",
+        "Description": "Stop the server when no players are online.",
+        "Keywords": "",
+        "FieldName": "EmptyShutdown",
+        "InputType": "checkbox",
+        "ParamFieldName": "options.empty_shutdown",
+        "IncludeInCommandLine": false,
+        "DefaultValue": "0",
+        "EnumValues": {
+            "False": "0",
+            "True": "1"
+        }
+    },
+    {
+        "DisplayName": "Memory Budget",
+        "Category": "Ymir:public",
+        "Subcategory": "Advanced:tune:4",
+        "Description": "Memory budget (MB).",
+        "Keywords": "",
+        "FieldName": "MemoryBudget",
+        "InputType": "number",
+        "ParamFieldName": "system.memory_budget",
+        "IncludeInCommandLine": false,
+        "DefaultValue": "16000",
+        "EnumValues": {},
+        "Suffix": "MB"
+    },
+    {
+        "DisplayName": "Custom Arguments",
+        "Category": "Ymir:public",
+        "Subcategory": "Server:dns:1",
+        "Description": "Extra command-line arguments.",
+        "Keywords": "args",
+        "FieldName": "CustomArgs",
+        "InputType": "text",
+        "ParamFieldName": "CustomArgs",
+        "IncludeInCommandLine": false,
+        "DefaultValue": "",
+        "EnumValues": {}
     }
-  },
-  {
-    "DisplayName": "Server Password",
-    "Category": "Ymir:public",
-    "Subcategory": "Server:dns:1",
-    "Description": "Password players need to join. Empty = no password.",
-    "Keywords": "",
-    "FieldName": "ServerPassword",
-    "InputType": "password",
-    "ParamFieldName": "network.password",
-    "IncludeInCommandLine": false,
-    "DefaultValue": "",
-    "EnumValues": {}
-  },
-  {
-    "DisplayName": "Private Server",
-    "Category": "Ymir:public",
-    "Subcategory": "Server:dns:1",
-    "Description": "Hide the server from the public server list.",
-    "Keywords": "",
-    "FieldName": "IsPrivate",
-    "InputType": "checkbox",
-    "ParamFieldName": "network.is_private",
-    "IncludeInCommandLine": false,
-    "DefaultValue": "1",
-    "EnumValues": {
-      "False": "0",
-      "True": "1"
-    }
-  },
-  {
-    "DisplayName": "Offline Mode",
-    "Category": "Ymir:public",
-    "Subcategory": "Server:dns:1",
-    "Description": "Don't register with the Ymir master server.",
-    "Keywords": "",
-    "FieldName": "IsOffline",
-    "InputType": "checkbox",
-    "ParamFieldName": "network.is_offline",
-    "IncludeInCommandLine": false,
-    "DefaultValue": "0",
-    "EnumValues": {
-      "False": "0",
-      "True": "1"
-    }
-  },
-  {
-    "DisplayName": "Max Players",
-    "Category": "Ymir:public",
-    "Subcategory": "Gameplay:sports_esports:2",
-    "Description": "Maximum number of players.",
-    "Keywords": "",
-    "FieldName": "MaxPlayers",
-    "InputType": "number",
-    "ParamFieldName": "options.max_players",
-    "IncludeInCommandLine": false,
-    "DefaultValue": "100",
-    "EnumValues": {}
-  },
-  {
-    "DisplayName": "Game Speed Preset",
-    "Category": "Ymir:public",
-    "Subcategory": "Gameplay:sports_esports:2",
-    "Description": "Game balance preset (speed of production, growth, building and movement). Persistent = slow pace for a 24/7 server; Real-time = fast pace for a group playing together and saving between sessions; Solo = fastest, single-player only. Read from the save's server_settings.ini when the server starts. For custom speeds, copy default_balance_settings.ini from the server folder into the save folder as balance_settings.ini and edit it (the game is then listed as Custom).",
-    "Keywords": "",
-    "FieldName": "Preset",
-    "InputType": "enum",
-    "ParamFieldName": "options.preset",
-    "IncludeInCommandLine": false,
-    "DefaultValue": "2",
-    "EnumValues": {
-      "0": "Solo (fastest, single player only)",
-      "1": "Real-time (fast)",
-      "2": "Persistent (slow, 24/7)"
-    }
-  },
-  {
-    "DisplayName": "Admin Tools",
-    "Category": "Ymir:public",
-    "Subcategory": "Gameplay:sports_esports:2",
-    "Description": "Enable in-game admin tools.",
-    "Keywords": "",
-    "FieldName": "AdminTools",
-    "InputType": "checkbox",
-    "ParamFieldName": "options.admin_tools",
-    "IncludeInCommandLine": false,
-    "DefaultValue": "0",
-    "EnumValues": {
-      "False": "0",
-      "True": "1"
-    }
-  },
-  {
-    "DisplayName": "Anti-cheat",
-    "Category": "Ymir:public",
-    "Subcategory": "Gameplay:sports_esports:2",
-    "Description": "Enable anti-cheat.",
-    "Keywords": "",
-    "FieldName": "Anticheat",
-    "InputType": "checkbox",
-    "ParamFieldName": "options.enable_anticheat",
-    "IncludeInCommandLine": false,
-    "DefaultValue": "1",
-    "EnumValues": {
-      "False": "0",
-      "True": "1"
-    }
-  },
-  {
-    "DisplayName": "Autosave",
-    "Category": "Ymir:public",
-    "Subcategory": "Saving:save:3",
-    "Description": "Save the world automatically.",
-    "Keywords": "",
-    "FieldName": "Autosaving",
-    "InputType": "checkbox",
-    "ParamFieldName": "options.autosaving",
-    "IncludeInCommandLine": false,
-    "DefaultValue": "1",
-    "EnumValues": {
-      "False": "0",
-      "True": "1"
-    }
-  },
-  {
-    "DisplayName": "Autosave Interval",
-    "Category": "Ymir:public",
-    "Subcategory": "Saving:save:3",
-    "Description": "Minutes between autosaves. Game default is 60; lower is safer because a Linux stop may not save.",
-    "Keywords": "",
-    "FieldName": "AutosaveFreq",
-    "InputType": "number",
-    "ParamFieldName": "options.autosaving_frequency",
-    "IncludeInCommandLine": false,
-    "DefaultValue": "15",
-    "EnumValues": {},
-    "Suffix": "min"
-  },
-  {
-    "DisplayName": "Auto Backups",
-    "Category": "Ymir:public",
-    "Subcategory": "Saving:save:3",
-    "Description": "Keep automatic backups.",
-    "Keywords": "",
-    "FieldName": "Autobackups",
-    "InputType": "checkbox",
-    "ParamFieldName": "options.autobackups",
-    "IncludeInCommandLine": false,
-    "DefaultValue": "0",
-    "EnumValues": {
-      "False": "0",
-      "True": "1"
-    }
-  },
-  {
-    "DisplayName": "Shut Down When Empty",
-    "Category": "Ymir:public",
-    "Subcategory": "Saving:save:3",
-    "Description": "Stop the server when no players are online.",
-    "Keywords": "",
-    "FieldName": "EmptyShutdown",
-    "InputType": "checkbox",
-    "ParamFieldName": "options.empty_shutdown",
-    "IncludeInCommandLine": false,
-    "DefaultValue": "0",
-    "EnumValues": {
-      "False": "0",
-      "True": "1"
-    }
-  },
-  {
-    "DisplayName": "Memory Budget",
-    "Category": "Ymir:public",
-    "Subcategory": "Advanced:tune:4",
-    "Description": "Memory budget (MB).",
-    "Keywords": "",
-    "FieldName": "MemoryBudget",
-    "InputType": "number",
-    "ParamFieldName": "system.memory_budget",
-    "IncludeInCommandLine": false,
-    "DefaultValue": "16000",
-    "EnumValues": {},
-    "Suffix": "MB"
-  },
-  {
-    "DisplayName": "Custom Arguments",
-    "Category": "Ymir:public",
-    "Subcategory": "Server:dns:1",
-    "Description": "Extra command-line arguments.",
-    "Keywords": "args",
-    "FieldName": "CustomArgs",
-    "InputType": "text",
-    "ParamFieldName": "CustomArgs",
-    "IncludeInCommandLine": false,
-    "DefaultValue": "",
-    "EnumValues": {}
-  }
 ]
