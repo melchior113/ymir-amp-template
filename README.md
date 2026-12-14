@@ -12,7 +12,7 @@ Add this repo as a configuration repository: `melchior113/ymir-amp-template:main
 - Data root is `%LOCALAPPDATA%\Ymir` (saves\<name>\, cache\logs\game_<name>\), not the game folder. The template keeps it in a real folder `<basedir>/ymirdata` and points `AppData\Local\Ymir` (in the Wine prefix, or on Windows if not already present) at it, because AMP 3 refuses config paths that go through a link out of the shard.
 - `ymir.dll` and the DarkRift networking DLLs are .NET Framework 4.8. Under Wine they need Wine Mono, so the Linux install downloads the Mono version that matches the container's Wine (from GitHub) and installs it into the prefix. Without it the server crashes at "initializing logs system" (mscoree assertion).
 - Port 14804 TCP+UDP. Outbound UDP to games.ymir-online.com:54799.
-- Ready after ~48 s on a fresh world; AMP tails `logs_net.txt` for `listenning on 0.0.0.0:14804`.
+- Ready only when the game's network server starts (`[starting networking server id 1 listenning on 0.0.0.0:14804.]`, then `Initializing cyclers`). The earlier `listenning to port 14804` line appears within seconds but players can't join until the world is built and loaded.
 - Closing the window (WM_CLOSE) saves and exits in ~4 s. About 1.8 GB RAM.
 
 ## Still to test in AMP
@@ -22,5 +22,5 @@ Add this repo as a configuration repository: `melchior113/ymir-amp-template:main
 4. Linux stop: OS_CLOSE sends SIGINT, which may kill without saving. Autosave defaults to 15 min as a safety net.
 5. Player join/leave lines in logs_net.txt for Console.UserJoinRegex.
 6. Game Speed Preset values other than 2.
-- AMP 3 in a container did not pick up `logs_net.txt` through `TailLogFilePath` (the game re-creates the file on each start). Under Wine the game's stdout does reach AMP's console, so the ready check also accepts the stdout line `Entering main loop.`; the server starts listening a few seconds after it.
+- AMP 3 in a container did not pick up `logs_net.txt` through `TailLogFilePath` (the game re-creates the file on each start). Under Wine the game's stdout (including the net log lines) does reach AMP's console, so the ready check matches those.
 - CPU: on a NEW world the server spends about 19 minutes building it (landmass, lakes, rivers). The game does that work on the GPU, which under Wine/Xvfb is Mesa's software renderer, so it uses ~43% of a 72-thread host for that time. After the build the server settles at ~9%. Let the first start run until the world is built and saved (the log stops showing `FIRST EXECUTION: GAME INITIALIZING`); stopping it earlier makes it roll a new world next start. Do NOT try to cut the build with `-minmode`, `-noshaders`, `LP_NUM_THREADS` or a container CPU limit: they only slow the build, and the game's 300 s watchdog ("main GM thread is unresponsive") kills it. A smaller Xvfb screen makes no difference.
