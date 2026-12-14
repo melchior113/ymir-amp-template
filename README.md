@@ -1,0 +1,23 @@
+# Ymir AMP template (draft, not yet tested in AMP)
+
+CubeCoders AMP Generic-module template for the Ymir dedicated server (Steam app 749070), including the New Dawn beta ("testers" branch).
+
+## Use in AMP
+Add this repo as a configuration repository: `melchior113/ymir-amp-template:main`, click Fetch, refresh the browser, then create a new instance/shard and pick "Ymir".
+
+## How it runs
+- Windows-only server. On Linux it runs under Wine + Xvfb in the `cubecoders/ampbase:wine-stable` container (ContainerPolicy RecommendedOnLinux).
+- Launch: `Ymir.exe -server -save "<name>" -noaudio`. No stdout; opens a window titled "Ymir Server".
+- Outside Steam the exe relaunches itself through Steam; the template writes `steam_appid.txt` to stop that.
+- Data root is `%LOCALAPPDATA%\Ymir` (saves\<name>\, cache\logs\game_<name>\), not the game folder. The template links it to `<basedir>/ymirdata`.
+- Port 14804 TCP+UDP. Outbound UDP to games.ymir-online.com:54799.
+- Ready after ~48 s on a fresh world; AMP tails `logs_net.txt` for `listenning on 0.0.0.0:14804`.
+- Closing the window (WM_CLOSE) saves and exits in ~4 s. About 1.8 GB RAM.
+
+## Still to test in AMP
+1. SteamCMD anonymous download of app 749070, branch "testers".
+2. Whether the server app (749070) behaves like the game exe (relaunch, data folder).
+3. Wine: start under xvfb-run; Wine user folder is drive_c/users/amp.
+4. Linux stop: OS_CLOSE sends SIGINT, which may kill without saving. Autosave defaults to 15 min as a safety net.
+5. Player join/leave lines in logs_net.txt for Console.UserJoinRegex.
+6. Game Speed Preset values other than 2.

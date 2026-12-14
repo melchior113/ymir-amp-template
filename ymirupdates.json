@@ -1,0 +1,63 @@
+[
+    {
+        "UpdateStageName": "SteamCMD Download",
+        "UpdateSourcePlatform": "All",
+        "UpdateSource": "SteamCMD",
+        "UpdateSourceData": "749070",
+        "UpdateSourceArgs": "378360",
+        "UpdateSourceVersion": "{{SteamBranch}}",
+        "ForceDownloadPlatform": "Windows",
+        "SkipOnFailure": false
+    },
+    {
+        "UpdateStageName": "Stop Steam Relaunch",
+        "UpdateSourcePlatform": "All",
+        "UpdateSource": "CreateFile",
+        "UpdateSourceArgs": "{{$FullBaseDir}}steam_appid.txt",
+        "UpdateSourceData": "378360",
+        "OverwriteExistingFiles": true,
+        "SkipOnFailure": false
+    },
+    {
+        "UpdateStageName": "Initialise Wine",
+        "UpdateSourcePlatform": "Linux",
+        "UpdateSource": "Executable",
+        "UpdateSourceData": "/bin/bash",
+        "UpdateSourceArgs": "-c \"WINEPREFIX=\\\"{{$FullRootDir}}.wine\\\" WINEARCH=win64 WINEDEBUG=-all /usr/bin/wineboot --init --update\"",
+        "SkipOnFailure": false
+    },
+    {
+        "UpdateStageName": "Link Ymir Data Folder",
+        "UpdateSourcePlatform": "Linux",
+        "UpdateSource": "Executable",
+        "UpdateSourceData": "/bin/bash",
+        "UpdateSourceArgs": "-c \"mkdir -p \\\"{{$FullRootDir}}.wine/drive_c/users/amp/AppData/Local/Ymir\\\" && ln -sfn \\\"{{$FullRootDir}}.wine/drive_c/users/amp/AppData/Local/Ymir\\\" \\\"{{$FullBaseDir}}ymirdata\\\"\"",
+        "SkipOnFailure": false
+    },
+    {
+        "UpdateStageName": "Link Ymir Data Folder",
+        "UpdateSourcePlatform": "Windows",
+        "UpdateSource": "Executable",
+        "UpdateSourceData": "cmd.exe",
+        "UpdateSourceArgs": "/C mkdir \"%LocalAppData%\\Ymir\" > NUL 2>&1 & rd /S /Q \"{{$FullBaseDir}}ymirdata\" > NUL 2>&1 & mklink /J \"{{$FullBaseDir}}ymirdata\" \"%LocalAppData%\\Ymir\" > NUL 2>&1",
+        "SkipOnFailure": false
+    },
+    {
+        "UpdateStageName": "First Start (creates world + settings file)",
+        "UpdateSourcePlatform": "All",
+        "UpdateSource": "StartApplication",
+        "SkipOnFailure": false
+    },
+    {
+        "UpdateStageName": "Wait For Server Ready",
+        "UpdateSourcePlatform": "All",
+        "UpdateSource": "WaitForStartupComplete",
+        "SkipOnFailure": false
+    },
+    {
+        "UpdateStageName": "Stop After First Start",
+        "UpdateSourcePlatform": "All",
+        "UpdateSource": "ShutdownApplication",
+        "SkipOnFailure": false
+    }
+]

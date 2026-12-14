@@ -1,0 +1,9 @@
+[
+    {
+        "Protocol": "Both",
+        "Port": 14804,
+        "Ref": "GamePort",
+        "Name": "Game Port",
+        "Description": "Port players connect to (TCP and UDP). Written to default_port in server_settings.ini."
+    }
+]
