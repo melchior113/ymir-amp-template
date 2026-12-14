@@ -1,89 +1,98 @@
 [
-    {
-        "UpdateStageName": "SteamCMD Download",
-        "UpdateSourcePlatform": "All",
-        "UpdateSource": "SteamCMD",
-        "UpdateSourceData": "749070",
-        "UpdateSourceArgs": "378360",
-        "UpdateSourceVersion": "{{SteamBranch}}",
-        "ForceDownloadPlatform": "Windows",
-        "SkipOnFailure": false
-    },
-    {
-        "UpdateStageName": "Stop Steam Relaunch",
-        "UpdateSourcePlatform": "All",
-        "UpdateSource": "CreateFile",
-        "UpdateSourceArgs": "{{$FullBaseDir}}steam_appid.txt",
-        "UpdateSourceData": "378360",
-        "OverwriteExistingFiles": true,
-        "SkipOnFailure": false
-    },
-    {
-        "UpdateStageName": "Initialise Wine",
-        "UpdateSourcePlatform": "Linux",
-        "UpdateSource": "Executable",
-        "UpdateSourceData": "/bin/bash",
-        "UpdateSourceArgs": "-c \"WINEPREFIX=\\\"{{$FullRootDir}}.wine\\\" WINEARCH=win64 WINEDEBUG=-all /usr/bin/wineboot --init --update\"",
-        "SkipOnFailure": false
-    },
-    {
-        "UpdateStageName": "Write Wine Mono Script",
-        "UpdateSourcePlatform": "Linux",
-        "UpdateSource": "CreateFile",
-        "UpdateSourceArgs": "{{$FullBaseDir}}ymir-winemono.sh",
-        "UpdateSourceData": "#!/bin/bash\n# Installs Wine Mono into the shard's Wine prefix. Ymir's networking code\n# (ymir.dll, DarkRift) is .NET Framework 4.8, which Wine runs through Mono.\nexport WINEPREFIX=\"$1\" WINEARCH=win64 WINEDEBUG=-all\nif [ -d \"$WINEPREFIX/drive_c/windows/mono/mono-2.0\" ]; then\n  echo \"Wine Mono already installed.\"\n  exit 0\nfi\nget() { # url file\n  if command -v curl >/dev/null 2>&1; then curl -fsSL -o \"$2\" \"$1\"\n  elif command -v wget >/dev/null 2>&1; then wget -q -O \"$2\" \"$1\"\n  else python3 -c 'import sys,urllib.request;urllib.request.urlretrieve(sys.argv[1],sys.argv[2])' \"$1\" \"$2\"; fi\n}\nWV=$(wine --version | sed -E 's/^wine-([0-9.]+).*/\\1/')\necho \"Wine version: $WV\"\nTMP=$(mktemp -d)\nMV=\"\"\nfor TAG in \"wine-$WV\" \"wine-${WV%.*}\"; do\n  if get \"https://raw.githubusercontent.com/wine-mirror/wine/$TAG/dlls/appwiz.cpl/addons.c\" \"$TMP/addons.c\"; then\n    MV=$(sed -nE 's/^#define MONO_VERSION \"([0-9.]+)\".*/\\1/p' \"$TMP/addons.c\")\n    [ -n \"$MV\" ] && break\n  fi\ndone\n[ -z \"$MV\" ] && MV=\"10.4.1\"\necho \"Installing Wine Mono $MV\"\nMSI=\"$TMP/wine-mono-$MV-x86.msi\"\nget \"https://github.com/madewokherd/wine-mono/releases/download/wine-mono-$MV/wine-mono-$MV-x86.msi\" \"$MSI\" \\\n  || get \"https://dl.winehq.org/wine/wine-mono/$MV/wine-mono-$MV-x86.msi\" \"$MSI\" \\\n  || { echo \"Could not download Wine Mono $MV\"; exit 1; }\nwine msiexec /i \"$MSI\" /qn\nwineserver -w\nrm -rf \"$TMP\"\nif [ -d \"$WINEPREFIX/drive_c/windows/mono/mono-2.0\" ]; then\n  echo \"Wine Mono installed.\"\nelse\n  echo \"Wine Mono install did not complete.\"; exit 1\nfi\n",
-        "OverwriteExistingFiles": true,
-        "SkipOnFailure": false
-    },
-    {
-        "UpdateStageName": "Install Wine Mono (.NET for Ymir networking)",
-        "UpdateSourcePlatform": "Linux",
-        "UpdateSource": "Executable",
-        "UpdateSourceData": "/bin/bash",
-        "UpdateSourceArgs": "\"{{$FullBaseDir}}ymir-winemono.sh\" \"{{$FullRootDir}}.wine\"",
-        "SkipOnFailure": false
-    },
-    {
-        "UpdateStageName": "Write Data Folder Script",
-        "UpdateSourcePlatform": "Linux",
-        "UpdateSource": "CreateFile",
-        "UpdateSourceArgs": "{{$FullBaseDir}}ymir-datalink.sh",
-        "UpdateSourceData": "#!/bin/bash\n# Keeps Ymir's data in a real folder inside the shard (ymirdata) and points\n# Wine's AppData/Local/Ymir at it, so AMP can manage the settings file.\nset -e\nPFX=\"$1\"\nDATA=\"$2\"\n[ -L \"$DATA\" ] && rm -f \"$DATA\"\nmkdir -p \"$DATA\"\nfor U in \"$PFX\"/drive_c/users/*; do\n  [ \"$(basename \"$U\")\" = \"Public\" ] && continue\n  L=\"$U/AppData/Local\"\n  mkdir -p \"$L\"\n  if [ -d \"$L/Ymir\" ] && [ ! -L \"$L/Ymir\" ]; then\n    cp -a \"$L/Ymir/.\" \"$DATA/\"\n    rm -rf \"$L/Ymir\"\n  fi\n  ln -sfn \"$DATA\" \"$L/Ymir\"\ndone\n",
-        "OverwriteExistingFiles": true,
-        "SkipOnFailure": false
-    },
-    {
-        "UpdateStageName": "Link Ymir Data Folder",
-        "UpdateSourcePlatform": "Linux",
-        "UpdateSource": "Executable",
-        "UpdateSourceData": "/bin/bash",
-        "UpdateSourceArgs": "\"{{$FullBaseDir}}ymir-datalink.sh\" \"{{$FullRootDir}}.wine\" \"{{$FullBaseDir}}ymirdata\"",
-        "SkipOnFailure": false
-    },
-    {
-        "UpdateStageName": "Link Ymir Data Folder",
-        "UpdateSourcePlatform": "Windows",
-        "UpdateSource": "Executable",
-        "UpdateSourceData": "cmd.exe",
-        "UpdateSourceArgs": "/C if not exist \"{{$FullBaseDir}}ymirdata\" mkdir \"{{$FullBaseDir}}ymirdata\" & if not exist \"%LocalAppData%\\Ymir\" mklink /J \"%LocalAppData%\\Ymir\" \"{{$FullBaseDir}}ymirdata\" > NUL 2>&1",
-        "SkipOnFailure": false
-    },
-    {
-        "UpdateStageName": "First Start (creates world + settings file)",
-        "UpdateSourcePlatform": "All",
-        "UpdateSource": "StartApplication",
-        "SkipOnFailure": false
-    },
-    {
-        "UpdateStageName": "Wait For Server Ready",
-        "UpdateSourcePlatform": "All",
-        "UpdateSource": "WaitForStartupComplete",
-        "SkipOnFailure": false
-    },
-    {
-        "UpdateStageName": "Stop After First Start",
-        "UpdateSourcePlatform": "All",
-        "UpdateSource": "ShutdownApplication",
-        "SkipOnFailure": false
-    }
+  {
+    "UpdateStageName": "SteamCMD Download",
+    "UpdateSourcePlatform": "All",
+    "UpdateSource": "SteamCMD",
+    "UpdateSourceData": "749070",
+    "UpdateSourceArgs": "378360",
+    "UpdateSourceVersion": "{{SteamBranch}}",
+    "ForceDownloadPlatform": "Windows",
+    "SkipOnFailure": false
+  },
+  {
+    "UpdateStageName": "Stop Steam Relaunch",
+    "UpdateSourcePlatform": "All",
+    "UpdateSource": "CreateFile",
+    "UpdateSourceArgs": "{{$FullBaseDir}}steam_appid.txt",
+    "UpdateSourceData": "378360",
+    "OverwriteExistingFiles": true,
+    "SkipOnFailure": false
+  },
+  {
+    "UpdateStageName": "Initialise Wine",
+    "UpdateSourcePlatform": "Linux",
+    "UpdateSource": "Executable",
+    "UpdateSourceData": "/bin/bash",
+    "UpdateSourceArgs": "-c \"WINEPREFIX=\\\"{{$FullRootDir}}.wine\\\" WINEARCH=win64 WINEDEBUG=-all /usr/bin/wineboot --init --update\"",
+    "SkipOnFailure": false
+  },
+  {
+    "UpdateStageName": "Write Wine Mono Script",
+    "UpdateSourcePlatform": "Linux",
+    "UpdateSource": "CreateFile",
+    "UpdateSourceArgs": "{{$FullBaseDir}}ymir-winemono.sh",
+    "UpdateSourceData": "#!/bin/bash\n# Installs Wine Mono into the shard's Wine prefix. Ymir's networking code\n# (ymir.dll, DarkRift) is .NET Framework 4.8, which Wine runs through Mono.\nexport WINEPREFIX=\"$1\" WINEARCH=win64 WINEDEBUG=-all\nif [ -d \"$WINEPREFIX/drive_c/windows/mono/mono-2.0\" ]; then\n  echo \"Wine Mono already installed.\"\n  exit 0\nfi\nget() { # url file\n  if command -v curl >/dev/null 2>&1; then curl -fsSL -o \"$2\" \"$1\"\n  elif command -v wget >/dev/null 2>&1; then wget -q -O \"$2\" \"$1\"\n  else python3 -c 'import sys,urllib.request;urllib.request.urlretrieve(sys.argv[1],sys.argv[2])' \"$1\" \"$2\"; fi\n}\nWV=$(wine --version | sed -E 's/^wine-([0-9.]+).*/\\1/')\necho \"Wine version: $WV\"\nTMP=$(mktemp -d)\nMV=\"\"\nfor TAG in \"wine-$WV\" \"wine-${WV%.*}\"; do\n  if get \"https://raw.githubusercontent.com/wine-mirror/wine/$TAG/dlls/appwiz.cpl/addons.c\" \"$TMP/addons.c\"; then\n    MV=$(sed -nE 's/^#define MONO_VERSION \"([0-9.]+)\".*/\\1/p' \"$TMP/addons.c\")\n    [ -n \"$MV\" ] && break\n  fi\ndone\n[ -z \"$MV\" ] && MV=\"10.4.1\"\necho \"Installing Wine Mono $MV\"\nMSI=\"$TMP/wine-mono-$MV-x86.msi\"\nget \"https://github.com/madewokherd/wine-mono/releases/download/wine-mono-$MV/wine-mono-$MV-x86.msi\" \"$MSI\" \\\n  || get \"https://dl.winehq.org/wine/wine-mono/$MV/wine-mono-$MV-x86.msi\" \"$MSI\" \\\n  || { echo \"Could not download Wine Mono $MV\"; exit 1; }\nwine msiexec /i \"$MSI\" /qn\nwineserver -w\nrm -rf \"$TMP\"\nif [ -d \"$WINEPREFIX/drive_c/windows/mono/mono-2.0\" ]; then\n  echo \"Wine Mono installed.\"\nelse\n  echo \"Wine Mono install did not complete.\"; exit 1\nfi\n",
+    "OverwriteExistingFiles": true,
+    "SkipOnFailure": false
+  },
+  {
+    "UpdateStageName": "Install Wine Mono (.NET for Ymir networking)",
+    "UpdateSourcePlatform": "Linux",
+    "UpdateSource": "Executable",
+    "UpdateSourceData": "/bin/bash",
+    "UpdateSourceArgs": "\"{{$FullBaseDir}}ymir-winemono.sh\" \"{{$FullRootDir}}.wine\"",
+    "SkipOnFailure": false
+  },
+  {
+    "UpdateStageName": "Write Data Folder Script",
+    "UpdateSourcePlatform": "Linux",
+    "UpdateSource": "CreateFile",
+    "UpdateSourceArgs": "{{$FullBaseDir}}ymir-datalink.sh",
+    "UpdateSourceData": "#!/bin/bash\n# Keeps Ymir's data in a real folder inside the shard (ymirdata) and points\n# Wine's AppData/Local/Ymir at it, so AMP can manage the settings file.\nset -e\nPFX=\"$1\"\nDATA=\"$2\"\n[ -L \"$DATA\" ] && rm -f \"$DATA\"\nmkdir -p \"$DATA\"\nfor U in \"$PFX\"/drive_c/users/*; do\n  [ \"$(basename \"$U\")\" = \"Public\" ] && continue\n  L=\"$U/AppData/Local\"\n  mkdir -p \"$L\"\n  if [ -d \"$L/Ymir\" ] && [ ! -L \"$L/Ymir\" ]; then\n    cp -a \"$L/Ymir/.\" \"$DATA/\"\n    rm -rf \"$L/Ymir\"\n  fi\n  ln -sfn \"$DATA\" \"$L/Ymir\"\ndone\n",
+    "OverwriteExistingFiles": true,
+    "SkipOnFailure": false
+  },
+  {
+    "UpdateStageName": "Link Ymir Data Folder",
+    "UpdateSourcePlatform": "Linux",
+    "UpdateSource": "Executable",
+    "UpdateSourceData": "/bin/bash",
+    "UpdateSourceArgs": "\"{{$FullBaseDir}}ymir-datalink.sh\" \"{{$FullRootDir}}.wine\" \"{{$FullBaseDir}}ymirdata\"",
+    "SkipOnFailure": false
+  },
+  {
+    "UpdateStageName": "Link Ymir Data Folder",
+    "UpdateSourcePlatform": "Windows",
+    "UpdateSource": "Executable",
+    "UpdateSourceData": "cmd.exe",
+    "UpdateSourceArgs": "/C if not exist \"{{$FullBaseDir}}ymirdata\" mkdir \"{{$FullBaseDir}}ymirdata\" & if not exist \"%LocalAppData%\\Ymir\" mklink /J \"%LocalAppData%\\Ymir\" \"{{$FullBaseDir}}ymirdata\" > NUL 2>&1",
+    "SkipOnFailure": false
+  },
+  {
+    "UpdateStageName": "Write Run Script (graceful save on stop)",
+    "UpdateSourcePlatform": "Linux",
+    "UpdateSource": "CreateFile",
+    "UpdateSourceArgs": "{{$FullBaseDir}}ymir-run.sh",
+    "UpdateSourceData": "#!/bin/bash\n# Runs the Ymir server under Xvfb + Wine and stops it gracefully.\n# When AMP stops the shard it signals this script; we then ask the game to\n# close (wine taskkill without /F sends WM_CLOSE), so it saves the world\n# before exiting, instead of losing everything since the last autosave.\ncd \"$(dirname \"$0\")\"\nsetsid xvfb-run -a wine ./Ymir.exe \"$@\" &\nPID=$!\nstopping=0\ngraceful_stop() {\n  [ \"$stopping\" = 1 ] && return\n  stopping=1\n  echo \"Asking Ymir to save and close...\"\n  wine taskkill /IM Ymir.exe >/dev/null 2>&1\n  for i in $(seq 1 80); do\n    kill -0 \"$PID\" 2>/dev/null || exit 0\n    sleep 1\n  done\n  echo \"Ymir did not close in time; stopping it.\"\n  kill \"$PID\" 2>/dev/null\n  exit 0\n}\ntrap graceful_stop TERM INT HUP\nwhile kill -0 \"$PID\" 2>/dev/null; do\n  wait \"$PID\"\n  rc=$?\ndone\nexit ${rc:-0}\n",
+    "OverwriteExistingFiles": true,
+    "SkipOnFailure": false
+  },
+  {
+    "UpdateStageName": "First Start (creates world + settings file)",
+    "UpdateSourcePlatform": "All",
+    "UpdateSource": "StartApplication",
+    "SkipOnFailure": false
+  },
+  {
+    "UpdateStageName": "Wait For Server Ready",
+    "UpdateSourcePlatform": "All",
+    "UpdateSource": "WaitForStartupComplete",
+    "SkipOnFailure": false
+  },
+  {
+    "UpdateStageName": "Stop After First Start",
+    "UpdateSourcePlatform": "All",
+    "UpdateSource": "ShutdownApplication",
+    "SkipOnFailure": false
+  }
 ]
