@@ -105,7 +105,7 @@
         "DisplayName": "Game Speed Preset",
         "Category": "Ymir:public",
         "Subcategory": "Gameplay:sports_esports:2",
-        "Description": "Balance preset for new games. Values seen: 2 = persistent (default). Other values unverified.",
+        "Description": "Game balance preset (speed of production, growth, building and movement). Persistent = slow pace for a 24/7 server; Real-time = fast pace for a group playing together and saving between sessions; Solo = fastest, single-player only. Read from the save's server_settings.ini when the server starts. For custom speeds, copy default_balance_settings.ini from the server folder into the save folder as balance_settings.ini and edit it (the game is then listed as Custom).",
         "Keywords": "",
         "FieldName": "Preset",
         "InputType": "enum",
@@ -113,9 +113,9 @@
         "IncludeInCommandLine": false,
         "DefaultValue": "2",
         "EnumValues": {
-            "0": "solo (unverified)",
-            "1": "realtime (unverified)",
-            "2": "persistent"
+            "0": "Solo (fastest, single player only)",
+            "1": "Real-time (fast)",
+            "2": "Persistent (slow, 24/7)"
         }
     },
     {
