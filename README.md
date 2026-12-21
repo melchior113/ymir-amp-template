@@ -23,25 +23,28 @@ folder). It keeps one panel message in a channel, drawn as an old-school ANSI
 screen: state, players, game version, preset, speed, uptime and whether Steam
 has a newer build. Buttons:
 
-- **Restart**: asks for confirmation, then calls AMP's own restart (the game
-  saves and closes first; the start script backs up the save before loading).
-- **Update**: only offered when Steam has a newer build; calls AMP's update
-  with "then start".
+- **Restart**: after a confirmation, the start script saves and closes the
+  game (like a stop) and ends the run with a non-zero code. That is not a stop
+  from AMP, so AMP's automatic restart, or else the 15-minute schedule, starts
+  the shard again; the start script backs up the save before loading.
+- **Update**: only offered when Steam has a newer build. Uses the existing
+  "update pending" hand-over: the game saves and closes, and the 15-minute AMP
+  schedule runs Stop, Update, Start.
 - **Refresh**: redraws the panel.
 
-Safety: both actions are refused unless AMP reports the shard as running and
-ready (so never during a world build or while loading), with a cooldown
-between presses, and optionally only for one Discord role.
+The bot needs no AMP login: it asks the start script (signal USR2 plus the
+file `ymirdata/discord/request`). Both actions are refused unless the game's
+network log shows the server is up (never during a world build or load or
+while an update is pending), have a cooldown between presses, and can be
+limited to one Discord role.
 
 Setup:
 1. Discord Developer Portal: New Application > Bot > Reset Token (copy it).
    Turn **Public Bot** off. Invite it with the OAuth2 URL generator using the
    `bot` and `applications.commands` scopes and the permissions View Channel,
    Send Messages, Embed Links and Read Message History.
-2. AMP: create a service account allowed to start, stop, restart and update
-   this shard, and make an access token for it.
-3. Shard > Configuration > Discord: enable, paste the bot token, the channel,
-   the AMP address and the AMP token. Restart the shard.
+2. Shard > Configuration > Discord: enable, paste the bot token, set the
+   channel and the role. Restart the shard.
 
 Node.js 18+ is used if the container has it; otherwise the start script
 downloads a pinned Node build once (SHA-256 checked) into

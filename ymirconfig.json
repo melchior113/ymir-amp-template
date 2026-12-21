@@ -332,44 +332,5 @@
         "IncludeInCommandLine": false,
         "DefaultValue": "",
         "EnumValues": {}
-    },
-    {
-        "DisplayName": "AMP Panel Address",
-        "Category": "Ymir:public",
-        "Subcategory": "Discord:forum:5",
-        "Description": "Address the bot uses to reach AMP's API, for example https://amp.example.com. Needed for the Restart and Update buttons.",
-        "Keywords": "discord,bot",
-        "FieldName": "AmpPanelUrl",
-        "InputType": "text",
-        "ParamFieldName": "AmpPanelUrl",
-        "IncludeInCommandLine": false,
-        "DefaultValue": "",
-        "EnumValues": {}
-    },
-    {
-        "DisplayName": "AMP Access Token",
-        "Category": "Ymir:public",
-        "Subcategory": "Discord:forum:5",
-        "Description": "Access token of an AMP service account that may restart and update this shard (Users > Service accounts > Tokens).",
-        "Keywords": "discord,bot",
-        "FieldName": "AmpPanelToken",
-        "InputType": "password",
-        "ParamFieldName": "AmpPanelToken",
-        "IncludeInCommandLine": false,
-        "DefaultValue": "",
-        "EnumValues": {}
-    },
-    {
-        "DisplayName": "AMP Shard ID",
-        "Category": "Ymir:public",
-        "Subcategory": "Discord:forum:5",
-        "Description": "Optional. This shard's ID; only needed if the token can see more than one Ymir shard.",
-        "Keywords": "discord,bot",
-        "FieldName": "AmpPanelShard",
-        "InputType": "text",
-        "ParamFieldName": "AmpPanelShard",
-        "IncludeInCommandLine": false,
-        "DefaultValue": "",
-        "EnumValues": {}
     }
 ]

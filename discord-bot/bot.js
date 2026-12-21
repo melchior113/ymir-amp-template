@@ -4,9 +4,11 @@
 // Runs inside the Ymir AMP shard (started by ymir-run.sh) and keeps one
 // "BBS screen" panel message up to date in a Discord channel: server state,
 // players, game version, preset and speed. Buttons let players restart the
-// server or install a new Steam build. Power actions go through AMP's own API
-// (the same Restart / Update the panel uses), with a service-account token,
-// so AMP stays in charge of stopping the game cleanly and backing up the save.
+// server or install a new Steam build. The bot never touches the game itself:
+// it asks ymir-run.sh (signal USR2 + a request file), which saves and closes
+// the game the same way a stop from AMP does. A restart then ends the run so
+// AMP (or the 15-minute AMP schedule) starts the shard again; an update uses
+// the existing "update pending" hand-over to that schedule.
 //
 // Settings come from environment variables set by the shard's Discord tab:
 //   YMIR_DISCORD_TOKEN      bot token (required)
@@ -15,10 +17,7 @@
 //   YMIR_DISCORD_COOLDOWN   minutes between button actions (default 10)
 //   YMIR_DISCORD_TITLE      name shown on the panel (default: save name)
 //   YMIR_DISCORD_JOININFO   join hint shown on the panel (optional)
-//   YMIR_AMP_URL            AMP panel address, e.g. https://amp.example.com
-//   YMIR_AMP_TOKEN          AMP access token of a service account
-//   YMIR_AMP_SHARD          shard ID (optional; found automatically if the
-//                           token can only see one Ymir shard)
+//   YMIR_RUN_PID            PID of ymir-run.sh (set by the script)
 //   YMIR_GAME_PORT          game port (for counting connected players)
 //   YMIR_SAVE               save name, YMIR_DATA path of ymirdata
 //   YMIR_STEAM_DIR          folder holding steamapps/ (default: current dir)
@@ -39,9 +38,7 @@ const CFG = {
   cooldownMin: Math.max(0, Number(env('YMIR_DISCORD_COOLDOWN', '10')) || 0),
   title: env('YMIR_DISCORD_TITLE') || env('YMIR_SAVE', 'Ymir'),
   joinInfo: env('YMIR_DISCORD_JOININFO'),
-  ampUrl: env('YMIR_AMP_URL').replace(/\/+$/, ''),
-  ampToken: env('YMIR_AMP_TOKEN'),
-  shardId: env('YMIR_AMP_SHARD'),
+  runPid: Number(env('YMIR_RUN_PID')) || 0,
   gamePort: Number(env('YMIR_GAME_PORT', '14804')) || 14804,
   save: env('YMIR_SAVE', 'amp'),
   data: env('YMIR_DATA', 'ymirdata'),
@@ -52,6 +49,8 @@ const CFG = {
 const STATE_DIR = path.join(CFG.data, 'discord');
 const PANEL_FILE = path.join(STATE_DIR, 'panel.json');
 const ACTION_FILE = path.join(STATE_DIR, 'last-action.json');
+const REQUEST_FILE = path.join(STATE_DIR, 'request');
+const STARTED_FILE = path.join(STATE_DIR, 'game-started');
 
 const log = (...a) => console.log(new Date().toISOString(), '[discord]', ...a);
 
@@ -143,34 +142,24 @@ function connectedPlayers() {
   return seen ? n : null;
 }
 
-// ----------------------------------------------------------------- AMP
-const AMP_STATUS = { 0: 'STOPPED', 5: 'PRE-START', 10: 'STARTING', 15: 'STARTING', 20: 'LOADING', 25: 'ONLINE', 30: 'STOPPING' };
-async function amp(method, p, { query, body } = {}) {
-  if (!CFG.ampUrl || !CFG.ampToken) throw new Error('AMP address or token not set on the Discord tab');
-  const url = new URL(CFG.ampUrl + p);
-  if (query) for (const [k, v] of Object.entries(query)) url.searchParams.set(k, v);
-  const r = await fetch(url, {
-    method,
-    headers: { Authorization: `Bearer ${CFG.ampToken}`, ...(body ? { 'Content-Type': 'application/json' } : {}) },
-    body: body ? JSON.stringify(body) : undefined,
-    signal: AbortSignal.timeout(20000),
-  });
-  if (!r.ok) throw new Error(`AMP ${method} ${p} -> HTTP ${r.status}`);
-  const t = await r.text();
-  try { return t ? JSON.parse(t) : null; } catch { return t; }
+// ------------------------------------------------------ server state
+// Read from files only: the game's own network log says when players can
+// join; ymir-run.sh records when it launched the game and leaves
+// ymirdata/update-pending while waiting for an update.
+function serverState(g) {
+  if (fs.existsSync(path.join(CFG.data, 'update-pending'))) return 'WAITING FOR UPDATE';
+  if (!g.listening) return 'LOADING WORLD';
+  return 'ONLINE';
 }
-async function shardId() {
-  if (CFG.shardId) return CFG.shardId;
-  const list = await amp('GET', '/api/shards');
-  const items = Array.isArray(list) ? list : (list?.items || list?.shards || []);
-  const ymir = items.filter((s) => s.templateSlug === 'ymir' && !s.deleted);
-  if (ymir.length !== 1) throw new Error(`token sees ${ymir.length} Ymir shards; set the shard ID on the Discord tab`);
-  CFG.shardId = ymir[0].id;
-  log('using shard', CFG.shardId);
-  return CFG.shardId;
+function gameStarted() {
+  const t = Number((() => { try { return fs.readFileSync(STARTED_FILE, 'utf8').trim(); } catch { return ''; } })());
+  return t ? t * 1000 : NaN;
 }
-async function ampState() {
-  try { return await amp('GET', `/api/shards/${await shardId()}/state`); } catch (e) { log('AMP state:', e.message); return null; }
+function askScript(what) {
+  if (!CFG.runPid) throw new Error('the bot was not started by ymir-run.sh');
+  fs.mkdirSync(STATE_DIR, { recursive: true });
+  fs.writeFileSync(REQUEST_FILE, what + '\n');
+  process.kill(CFG.runPid, 'SIGUSR2');
 }
 
 // ---------------------------------------------------------- the panel
@@ -211,19 +200,15 @@ function renderPanel(s) {
 }
 
 async function collectStatus(override) {
-  const st = await ampState();
   const g = gameInfo();
   const inst = installedBuild();
   const remote = inst.branch ? await steamBuild(inst.branch) : '';
-  let status = st ? (AMP_STATUS[st.status] || `BUSY (${st.status})`) : (g.listening ? 'ONLINE' : 'LOADING');
-  if (status === 'LOADING' && !g.listening) status = 'LOADING WORLD';
-  if (override) status = override;
+  const status = override || serverState(g);
   const color = /ONLINE/.test(status) ? C.green : /OFFLINE|STOPPED/.test(status) ? C.red : C.yellow;
   const icon = /ONLINE/.test(status) ? '■' : /OFFLINE|STOPPED/.test(status) ? '□' : '▒';
-  const procPlayers = connectedPlayers();
-  const players = procPlayers ?? st?.metrics?.activeConnections;
+  const players = connectedPlayers();
   const max = CFG.maxPlayers ? ` / ${CFG.maxPlayers}` : '';
-  const started = st?.startedAt ? Date.parse(st.startedAt) : NaN;
+  const started = gameStarted();
   const last = readJson(ACTION_FILE);
   const presetName = { realtime: 'Real-time', persistent: 'Persistent', solo: 'Solo', custom: 'Custom' }[g.preset] || g.preset || '?';
   return {
@@ -329,10 +314,9 @@ function confirmRow(kind) {
 // Checks shared by the button and its confirmation. Returns a reason to
 // refuse, or '' when the action may go ahead.
 async function blocker(kind) {
-  const st = await ampState();
-  if (!st) return 'I can\'t reach AMP right now, so I won\'t touch the server.';
-  if (st.status !== 25 || st.isBusy || st.activeTaskId) {
-    return `The server is ${AMP_STATUS[st.status] || 'busy'} right now (for example still loading or building the world). Stopping it now could lose the world, so try again once it shows ONLINE.`;
+  const state = serverState(gameInfo());
+  if (state !== 'ONLINE') {
+    return `The server is ${state} right now. Stopping it before it is ONLINE could lose the world (for example during a world build), so please try again once the panel shows ONLINE.`;
   }
   const left = cooldownLeft();
   if (left) return `Someone pressed a button recently. Please wait ${ago(left)} before the next ${kind}.`;
@@ -360,8 +344,8 @@ async function onInteraction(i) {
       const why = await blocker(id);
       if (why) { await i.reply({ content: why, ephemeral: true }); return; }
       const text = id === 'restart'
-        ? '**Restart the Ymir server?** Everyone online gets disconnected for about a minute. The world is saved first.'
-        : `**Install the new Ymir build (${steamCache.build}) and restart?** Everyone gets disconnected for a few minutes. The world is saved and backed up first.`;
+        ? '**Restart the Ymir server?** Everyone online gets disconnected. The world is saved first, and the server is usually back within a few minutes (at most about 15).'
+        : `**Install the new Ymir build (${steamCache.build}) and restart?** Everyone gets disconnected. The world is saved and backed up first; the update is installed by AMP's next 15-minute check, so allow up to about 30 minutes.`;
       await i.reply({ content: text, components: confirmRow(id), ephemeral: true });
       return;
     }
@@ -373,9 +357,7 @@ async function onInteraction(i) {
       writeJson(ACTION_FILE, { action: kind === 'restart' ? 'restart' : 'update', by: who, at: Date.now() });
       log(`${kind} requested by ${who} (${i.user.id})`);
       await refresh(kind === 'restart' ? 'RESTARTING' : 'UPDATING');
-      const sid = await shardId();
-      if (kind === 'restart') await amp('POST', `/api/shards/${sid}/restart`);
-      else await amp('POST', `/api/shards/${sid}/update`, { query: { thenStart: 'true' } });
+      askScript(kind === 'restart' ? 'restart' : 'update');
     }
   } catch (e) {
     log('button failed:', e.message);
