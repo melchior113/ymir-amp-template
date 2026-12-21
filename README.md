@@ -15,6 +15,39 @@ Add this repo as a configuration repository: `melchior113/ymir-amp-template:main
 - Ready only when the game's network server starts (`[starting networking server id 1 listenning on 0.0.0.0:14804.]`). The earlier `listenning to port 14804` line appears within seconds but players can't join until the world is built and loaded.
 - Closing the window (WM_CLOSE) saves and exits in ~4 s. About 1.8 GB RAM.
 
+## Discord panel bot (optional)
+
+The shard's **Discord** tab turns on a small bot that runs next to the game
+(`discord-bot/` in this repo; AMP writes it to `ymir-discord/` in the server
+folder). It keeps one panel message in a channel, drawn as an old-school ANSI
+screen: state, players, game version, preset, speed, uptime and whether Steam
+has a newer build. Buttons:
+
+- **Restart**: asks for confirmation, then calls AMP's own restart (the game
+  saves and closes first; the start script backs up the save before loading).
+- **Update**: only offered when Steam has a newer build; calls AMP's update
+  with "then start".
+- **Refresh**: redraws the panel.
+
+Safety: both actions are refused unless AMP reports the shard as running and
+ready (so never during a world build or while loading), with a cooldown
+between presses, and optionally only for one Discord role.
+
+Setup:
+1. Discord Developer Portal: New Application > Bot > Reset Token (copy it).
+   Turn **Public Bot** off. Invite it with the OAuth2 URL generator using the
+   `bot` and `applications.commands` scopes and the permissions View Channel,
+   Send Messages, Embed Links and Read Message History.
+2. AMP: create a service account allowed to start, stop, restart and update
+   this shard, and make an access token for it.
+3. Shard > Configuration > Discord: enable, paste the bot token, the channel,
+   the AMP address and the AMP token. Restart the shard.
+
+Node.js 18+ is used if the container has it; otherwise the start script
+downloads a pinned Node build once (SHA-256 checked) into
+`ymirdata/discord/node`. Bot log: `ymirdata/discord/bot.log`. Player count is
+the number of established TCP connections to the game port.
+
 ## Still to test in AMP
 1. SteamCMD anonymous download of app 749070, branch "testers".
 2. Whether the server app (749070) behaves like the game exe (relaunch, data folder).
