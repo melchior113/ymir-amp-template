@@ -105,7 +105,12 @@ function gameInfo() {
   const preset = (events.match(/game balance preset: (\w+)/) || [])[1] || '';
   const speeds = [...(sys + '\n' + events).matchAll(/game speed:? x?(\d+(?:\.\d+)?)/gi)];
   const speed = speeds.length ? speeds[speeds.length - 1][1] : '';
-  const listening = /\[starting networking server .*listenning on/.test(head(path.join(dir, 'logs_net.txt'), 65536));
+  // After a restart the old network log is still there until the game
+  // writes a new one, so only count it if it is newer than the last launch.
+  const netFile = path.join(dir, 'logs_net.txt');
+  let fresh = true;
+  try { fresh = !(fs.statSync(netFile).mtimeMs < gameStarted() - 5000); } catch {}
+  const listening = fresh && /\[starting networking server .*listenning on/.test(head(netFile, 65536));
   return { version, preset, speed, listening };
 }
 function installedBuild() {
@@ -151,6 +156,7 @@ function connectedPlayers() {
 // ymirdata/update-pending while waiting for an update.
 function serverState(g) {
   if (fs.existsSync(path.join(CFG.data, 'update-pending'))) return 'WAITING FOR UPDATE';
+  if (fs.existsSync(path.join(STATE_DIR, 'restarting'))) return 'RESTARTING';
   if (!g.listening) return 'LOADING WORLD';
   return 'ONLINE';
 }
@@ -347,7 +353,7 @@ async function onInteraction(i) {
       const why = await blocker(id);
       if (why) { await i.reply({ content: why, ephemeral: true }); return; }
       const text = id === 'restart'
-        ? '**Restart the Ymir server?** Everyone online gets disconnected. The world is saved first, and the server is usually back within a few minutes (at most about 15).'
+        ? '**Restart the Ymir server?** Everyone online gets disconnected. The world is saved first and the game starts again right away; players can rejoin in a minute or two.'
         : `**Install the new Ymir build (${steamCache.build}) and restart?** Everyone gets disconnected. The world is saved and backed up first; the update is installed by AMP's next 15-minute check, so allow up to about 30 minutes.`;
       await i.reply({ content: text, components: confirmRow(id), ephemeral: true });
       return;

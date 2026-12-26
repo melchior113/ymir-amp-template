@@ -24,9 +24,8 @@ screen: state, players, game version, preset, speed, uptime and whether Steam
 has a newer build. Buttons:
 
 - **Restart**: after a confirmation, the start script saves and closes the
-  game (like a stop) and ends the run with a non-zero code. That is not a stop
-  from AMP, so AMP's automatic restart, or else the 15-minute schedule, starts
-  the shard again; the start script backs up the save before loading.
+  game (like a stop), backs up the save and launches the game again right
+  away in the same run, so AMP keeps showing the shard as running.
 - **Update**: only offered when Steam has a newer build. Uses the existing
   "update pending" hand-over: the game saves and closes, and the 15-minute AMP
   schedule runs Stop, Update, Start.
