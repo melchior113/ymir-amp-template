@@ -14,7 +14,7 @@
 //   YMIR_DISCORD_TOKEN      bot token (required)
 //   YMIR_DISCORD_CHANNEL    channel ID or name for the panel (required)
 //   YMIR_DISCORD_ROLE       role name or ID allowed to press buttons (empty = everyone)
-//   YMIR_DISCORD_COOLDOWN   minutes between button actions (default 10)
+//   YMIR_DISCORD_COOLDOWN   minutes between button actions (default 0 = none)
 //   YMIR_DISCORD_TITLE      name shown on the panel (default: save name)
 //   YMIR_DISCORD_JOININFO   join hint shown on the panel (optional)
 //   YMIR_RUN_PID            PID of ymir-run.sh (set by the script)
@@ -35,7 +35,7 @@ const CFG = {
   token: env('YMIR_DISCORD_TOKEN'),
   channel: env('YMIR_DISCORD_CHANNEL'),
   role: env('YMIR_DISCORD_ROLE'),
-  cooldownMin: Math.max(0, Number(env('YMIR_DISCORD_COOLDOWN', '10')) || 0),
+  cooldownMin: Math.max(0, Number(env('YMIR_DISCORD_COOLDOWN', '0')) || 0),
   title: env('YMIR_DISCORD_TITLE') || env('YMIR_SAVE', 'Ymir'),
   joinInfo: env('YMIR_DISCORD_JOININFO'),
   runPid: Number(env('YMIR_RUN_PID')) || 0,
@@ -97,7 +97,10 @@ function gameInfo() {
   const dir = logDir();
   const net = head(path.join(dir, 'logs_net.txt'));
   const events = head(path.join(dir, 'logs_events.txt'), 65536);
-  const sys = tail(path.join(dir, 'logs_system.txt'));
+  // The speed is logged while the world loads (start of the file) and again on
+  // in-game changes (end of the file); the log grows to many MB, so read both.
+  const sysFile = path.join(dir, 'logs_system.txt');
+  const sys = head(sysFile, 1048576) + '\n' + tail(sysFile);
   const version = (net.match(/STARTING v([\d.]+)/) || [])[1] || '';
   const preset = (events.match(/game balance preset: (\w+)/) || [])[1] || '';
   const speeds = [...(sys + '\n' + events).matchAll(/game speed:? x?(\d+(?:\.\d+)?)/gi)];

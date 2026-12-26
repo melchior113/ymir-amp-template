@@ -35,7 +35,7 @@ has a newer build. Buttons:
 The bot needs no AMP login: it asks the start script (signal USR2 plus the
 file `ymirdata/discord/request`). Both actions are refused unless the game's
 network log shows the server is up (never during a world build or load or
-while an update is pending), have a cooldown between presses, and can be
+while an update is pending), have an optional cooldown between presses (off by default), and can be
 limited to one Discord role.
 
 Setup:

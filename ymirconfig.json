@@ -298,13 +298,13 @@
         "DisplayName": "Button Cooldown (minutes)",
         "Category": "Ymir:public",
         "Subcategory": "Discord:forum:5",
-        "Description": "Minimum time between two Restart/Update presses.",
+        "Description": "Minimum time between two Restart/Update presses. 0 = no cooldown.",
         "Keywords": "discord,bot",
         "FieldName": "DiscordCooldown",
         "InputType": "number",
         "ParamFieldName": "DiscordCooldown",
         "IncludeInCommandLine": false,
-        "DefaultValue": "10",
+        "DefaultValue": "0",
         "EnumValues": {}
     },
     {
