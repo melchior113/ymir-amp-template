@@ -238,5 +238,99 @@
         "IncludeInCommandLine": false,
         "DefaultValue": "",
         "EnumValues": {}
+    },
+    {
+        "DisplayName": "Enable Discord Bot",
+        "Category": "Ymir:public",
+        "Subcategory": "Discord:forum:5",
+        "Description": "Run the Discord panel bot next to the server. It posts one status panel (state, players, version, speed) with Restart and Update buttons. Changes apply at the next server start.",
+        "Keywords": "discord,bot",
+        "FieldName": "DiscordEnabled",
+        "InputType": "checkbox",
+        "ParamFieldName": "DiscordEnabled",
+        "IncludeInCommandLine": false,
+        "DefaultValue": "0",
+        "EnumValues": {
+            "False": "0",
+            "True": "1"
+        }
+    },
+    {
+        "DisplayName": "Bot Token",
+        "Category": "Ymir:public",
+        "Subcategory": "Discord:forum:5",
+        "Description": "Token of your Discord bot (Discord Developer Portal > your app > Bot > Reset Token).",
+        "Keywords": "discord,bot",
+        "FieldName": "DiscordToken",
+        "InputType": "password",
+        "ParamFieldName": "DiscordToken",
+        "IncludeInCommandLine": false,
+        "DefaultValue": "",
+        "EnumValues": {}
+    },
+    {
+        "DisplayName": "Panel Channel",
+        "Category": "Ymir:public",
+        "Subcategory": "Discord:forum:5",
+        "Description": "Channel for the status panel: its ID (right-click the channel > Copy Channel ID) or its name.",
+        "Keywords": "discord,bot",
+        "FieldName": "DiscordChannel",
+        "InputType": "text",
+        "ParamFieldName": "DiscordChannel",
+        "IncludeInCommandLine": false,
+        "DefaultValue": "",
+        "EnumValues": {}
+    },
+    {
+        "DisplayName": "Button Role",
+        "Category": "Ymir:public",
+        "Subcategory": "Discord:forum:5",
+        "Description": "Only members with this role (name or ID) can press Restart and Update. Leave empty to let everyone use them.",
+        "Keywords": "discord,bot",
+        "FieldName": "DiscordRole",
+        "InputType": "text",
+        "ParamFieldName": "DiscordRole",
+        "IncludeInCommandLine": false,
+        "DefaultValue": "",
+        "EnumValues": {}
+    },
+    {
+        "DisplayName": "Button Cooldown (minutes)",
+        "Category": "Ymir:public",
+        "Subcategory": "Discord:forum:5",
+        "Description": "Minimum time between two Restart/Update presses. 0 = no cooldown.",
+        "Keywords": "discord,bot",
+        "FieldName": "DiscordCooldown",
+        "InputType": "number",
+        "ParamFieldName": "DiscordCooldown",
+        "IncludeInCommandLine": false,
+        "DefaultValue": "0",
+        "EnumValues": {}
+    },
+    {
+        "DisplayName": "Panel Title",
+        "Category": "Ymir:public",
+        "Subcategory": "Discord:forum:5",
+        "Description": "Name shown at the top of the panel. Empty = the save name.",
+        "Keywords": "discord,bot",
+        "FieldName": "DiscordTitle",
+        "InputType": "text",
+        "ParamFieldName": "DiscordTitle",
+        "IncludeInCommandLine": false,
+        "DefaultValue": "",
+        "EnumValues": {}
+    },
+    {
+        "DisplayName": "Join Info",
+        "Category": "Ymir:public",
+        "Subcategory": "Discord:forum:5",
+        "Description": "Optional line shown under the panel, for example how to find the server in the game.",
+        "Keywords": "discord,bot",
+        "FieldName": "DiscordJoinInfo",
+        "InputType": "text",
+        "ParamFieldName": "DiscordJoinInfo",
+        "IncludeInCommandLine": false,
+        "DefaultValue": "",
+        "EnumValues": {}
     }
 ]
